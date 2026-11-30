@@ -1,5 +1,7 @@
 # Kalistenika
 
+**Webová verze:** https://mirodoubrava.github.io/Kalinestika/
+
 Mobilní aplikace pro trénink s vlastní vahou (kalistenika). Postavená na **Expo (SDK 58) + React Native + TypeScript + Expo Router**.
 
 ## Funkce (v1)
