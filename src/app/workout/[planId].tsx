@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { ExerciseAnimation } from '@/components/exercise-animation';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, EmptyState, ProgressBar, Screen, Stepper } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
@@ -36,6 +37,7 @@ export default function WorkoutScreen() {
       })) ?? [],
   );
   const [timer, setTimer] = useState<Timer>(null);
+  const [demo, setDemo] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -142,13 +144,25 @@ export default function WorkoutScreen() {
           const isTime = ex?.measure === 'time';
           return (
             <Card key={e.exerciseId + ei}>
-              <Pressable onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}>
-                <ThemedText type="smallBold">{ex?.name}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Plán: {formatTarget(ex, e.sets.length, e.targetValue)}
-                  {ex?.cues[0] ? ` · ${ex.cues[0]}` : ''}
-                </ThemedText>
-              </Pressable>
+              <View style={styles.exHead}>
+                <Pressable
+                  style={{ flex: 1 }}
+                  onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}>
+                  <ThemedText type="smallBold">{ex?.name}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Plán: {formatTarget(ex, e.sets.length, e.targetValue)}
+                    {ex?.cues[0] ? ` · ${ex.cues[0]}` : ''}
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  hitSlop={8}
+                  onPress={() => setDemo((d) => (d === ei ? null : ei))}
+                  accessibilityLabel="Ukázka cviku"
+                  style={[styles.demoBtn, { backgroundColor: demo === ei ? theme.accent : theme.backgroundSelected }]}>
+                  <Ionicons name="body" size={18} color={demo === ei ? theme.accentText : theme.text} />
+                </Pressable>
+              </View>
+              {demo === ei && <ExerciseAnimation exerciseId={e.exerciseId} height={170} />}
               {e.sets.map((s, si) => (
                 <View key={si} style={styles.setRow}>
                   <ThemedText type="small" themeColor="textSecondary" style={styles.setNo}>
@@ -220,6 +234,8 @@ export default function WorkoutScreen() {
 const styles = StyleSheet.create({
   setRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: 2 },
   setNo: { width: 20 },
+  exHead: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  demoBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   timer: {
     position: 'absolute',
     left: Spacing.three,

@@ -111,6 +111,20 @@ export const SKILLS: Skill[] = [
     ],
   },
   {
+    id: 'core-50',
+    name: 'Pevný střed těla',
+    description: 'Silné břicho šetrné k zádům: od brouka až ke zvedání nohou ve visu.',
+    audience: ['men50'],
+    steps: [
+      { exerciseId: 'dead-bug', goal: { sets: 3, value: 12 } },
+      { exerciseId: 'plank', goal: { sets: 3, value: 45 } },
+      { exerciseId: 'side-plank', goal: { sets: 3, value: 30 } },
+      { exerciseId: 'reverse-crunch', goal: { sets: 3, value: 12 } },
+      { exerciseId: 'hanging-knee-raise', goal: { sets: 3, value: 10 } },
+      { exerciseId: 'hanging-leg-raise', goal: { sets: 3, value: 8 } },
+    ],
+  },
+  {
     id: 'balance',
     name: 'Jistá rovnováha',
     description: 'Prevence pádů: stabilita kotníků, kyčlí a středu těla.',

@@ -5,11 +5,12 @@ Mobilní aplikace pro trénink s vlastní vahou (kalistenika). Postavená na **E
 ## Funkce (v1)
 
 - **Profily Obecný / Muž 50+ / Žena 50+** – přepínač na obrazovce Dnes. Mění doporučené plány a dovednosti, označuje vhodné a rizikové cviky, prodlužuje pauzy o 30 %, přidává rozcvičku a tipy.
-- **Knihovna cviků** – 48 cviků (tlak, tah, nohy, střed těla, rovnováha a mobilita, dovednosti) s popisem, technikou, svaly, vybavením a odkazy na lehčí/těžší variantu.
-- **Tréninkové plány** – 8 připravených plánů (z toho 4 pro 50+) + vlastní plány (série, opakování/výdrž, pauza, pořadí).
+- **Animace cviků** – každý cvik má animovanou ukázku (panáček kreslený v SVG, funguje offline). Je v detailu cviku i během tréninku pod tlačítkem s postavou. Pohyby jsou v `src/animations/exercises.ts`.
+- **Knihovna cviků** – 51 cviků (tlak, tah, nohy, střed těla, rovnováha a mobilita, dovednosti) s popisem, technikou, svaly, vybavením a odkazy na lehčí/těžší variantu.
+- **Tréninkové plány** – 9 připravených plánů (z toho 5 pro 50+, včetně plánu na břicho pro muže 50+) + vlastní plány (série, opakování/výdrž, pauza, pořadí).
 - **Běžící trénink** – odškrtávání sérií, úprava skutečného počtu, automatický časovač pauzy a odpočet výdrží.
 - **Záznam a pokrok** – historie tréninků, graf tréninků po týdnech, osobní rekordy, graf vývoje u každého cviku, série týdnů v řadě.
-- **Progrese dovedností** – 12 cest (první shyb, muscle-up, klik na jedné ruce, stojka, front lever, planche, L-sed, pistolový dřep). Aplikace pozná, když jsi v tréninku splnil cíl kroku.
+- **Progrese dovedností** – 13 cest (první shyb, muscle-up, klik na jedné ruce, stojka, front lever, planche, L-sed, pistolový dřep). Aplikace pozná, když jsi v tréninku splnil cíl kroku.
 
 Data se ukládají lokálně v zařízení (AsyncStorage).
 
@@ -37,6 +38,7 @@ src/
     skill/[id]      cesta k dovednosti
     plan/[id]       detail plánu, plan/edit editor
     workout/[planId] běžící trénink
+  animations/       model postavy (kinematika) a pohyby jednotlivých cviků
   components/       sdílené UI
   data/             cviky, dovednosti, připravené plány, typy
   lib/              statistiky, pomocné funkce

@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { BarChart } from '@/components/bar-chart';
+import { ExerciseAnimation } from '@/components/exercise-animation';
 import { ExerciseRow } from '@/components/exercise-row';
 import { ThemedText } from '@/components/themed-text';
 import { Card, DifficultyDots, EmptyState, SectionTitle, Screen } from '@/components/ui';
@@ -28,6 +29,7 @@ export default function ExerciseDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: exercise.name }} />
+      <ExerciseAnimation exerciseId={exercise.id} />
       <View style={styles.meta}>
         <ThemedText type="small" themeColor="textSecondary">
           {CategoryLabels[exercise.category]} · {exercise.measure === 'time' ? 'výdrž' : 'opakování'}
