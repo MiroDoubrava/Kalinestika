@@ -19,7 +19,7 @@ export default function TodayScreen() {
   const lastPlan = last && plans.find((p) => p.id === last.planId);
   const suggested =
     (lastPlan && isForProfile(lastPlan.audience, profile.id) ? lastPlan : undefined) ??
-    forProfile.find((p) => p.audience?.includes(profile.id)) ??
+    (profile.id !== 'general' ? forProfile.find((p) => p.audience?.includes(profile.id)) : undefined) ??
     forProfile[0] ??
     plans[0];
   const tip = profile.tips.length ? profile.tips[new Date().getDate() % profile.tips.length] : undefined;

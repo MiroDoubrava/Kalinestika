@@ -44,3 +44,14 @@ src/
   lib/              statistiky, pomocné funkce
   store/            stav aplikace + ukládání
 ```
+
+## iPhone zdarma: webová aplikace na ploše
+
+Webová verze se po každém pushi do `main` automaticky zveřejní na GitHub Pages
+(`.github/workflows/deploy-web.yml`).
+
+1. Na GitHubu v repozitáři otevři **Settings → Pages** a jako **Source** zvol **GitHub Actions**.
+2. Po dokončení akce bude aplikace na `https://<uživatel>.github.io/<repozitář>/`.
+3. Na iPhonu ji otevři v **Safari → Sdílet → Přidat na plochu**.
+
+Data se ukládají v telefonu (v prohlížeči). Místní sestavení: `EXPO_BASE_URL=/kalistenika npm run build:web`.

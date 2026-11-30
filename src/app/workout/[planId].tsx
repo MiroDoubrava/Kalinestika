@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseAnimation } from '@/components/exercise-animation';
 import { ThemedText } from '@/components/themed-text';
@@ -38,6 +39,7 @@ export default function WorkoutScreen() {
   );
   const [timer, setTimer] = useState<Timer>(null);
   const [demo, setDemo] = useState<number | null>(null);
+  const insets = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -203,7 +205,11 @@ export default function WorkoutScreen() {
       </Screen>
 
       {timer && (
-        <View style={[styles.timer, { backgroundColor: theme.backgroundSelected, borderColor: theme.border }]}>
+        <View
+          style={[
+            styles.timer,
+            { backgroundColor: theme.backgroundSelected, borderColor: theme.border, bottom: Spacing.four + insets.bottom },
+          ]}>
           <View style={{ flex: 1, gap: Spacing.one }}>
             <ThemedText type="small" themeColor="textSecondary">
               {timer.kind === 'rest' ? 'Pauza' : `Výdrž – ${timer.label}`}

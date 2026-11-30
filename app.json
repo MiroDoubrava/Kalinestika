@@ -19,7 +19,9 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Kalistenika",
+      "lang": "cs"
     },
     "plugins": [
       "expo-router",
