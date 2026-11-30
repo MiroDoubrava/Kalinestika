@@ -7,13 +7,14 @@ import { ThemedText } from '@/components/themed-text';
 import { Card, DifficultyDots, EmptyState, SectionTitle, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { CategoryLabels, formatValue, getExercise } from '@/data/exercises';
+import { suitability } from '@/data/profiles';
 import { SKILLS } from '@/data/skills';
 import { exerciseHistory } from '@/lib/stats';
 import { useAppStore } from '@/store/app-store';
 
 export default function ExerciseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { sessions } = useAppStore();
+  const { sessions, profile } = useAppStore();
   const exercise = getExercise(id);
 
   if (!exercise) return <EmptyState icon="alert-circle" title="Cvik nenalezen" />;
@@ -35,6 +36,26 @@ export default function ExerciseDetail() {
       </View>
 
       <ThemedText>{exercise.description}</ThemedText>
+
+      {profile.id !== 'general' && (suitability(profile, exercise) !== 'ok' || profile.notes[exercise.id]) && (
+        <Card>
+          <ThemedText
+            type="smallBold"
+            themeColor={suitability(profile, exercise) === 'caution' ? 'danger' : 'success'}>
+            {suitability(profile, exercise) === 'recommended'
+              ? `✓ Doporučeno pro profil ${profile.label}`
+              : suitability(profile, exercise) === 'caution'
+                ? `⚠ Pro profil ${profile.label} jen s průpravou a opatrně`
+                : `Profil ${profile.label}`}
+          </ThemedText>
+          {profile.notes[exercise.id] && <ThemedText type="small">{profile.notes[exercise.id]}</ThemedText>}
+          {suitability(profile, exercise) === 'caution' && easier && (
+            <ThemedText type="small" themeColor="textSecondary">
+              Začni lehčí variantou: {easier.name}.
+            </ThemedText>
+          )}
+        </Card>
+      )}
 
       <SectionTitle>Technika</SectionTitle>
       <Card>

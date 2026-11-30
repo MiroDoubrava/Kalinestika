@@ -1,30 +1,52 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { ProfileSwitcher } from '@/components/profile';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ProgressBar, SectionTitle, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatTarget, getExercise } from '@/data/exercises';
+import { isForProfile } from '@/data/profiles';
 import { SKILLS } from '@/data/skills';
 import { completedSets, formatDate, sessionsThisWeek, weekStreak } from '@/lib/stats';
 import { useAppStore } from '@/store/app-store';
 
 export default function TodayScreen() {
-  const { sessions, plans, skillProgress } = useAppStore();
+  const { sessions, plans, skillProgress, profile } = useAppStore();
 
   const last = sessions[0];
-  const suggested = (last && plans.find((p) => p.id === last.planId)) ?? plans[0];
+  const forProfile = plans.filter((p) => isForProfile(p.audience, profile.id));
+  const lastPlan = last && plans.find((p) => p.id === last.planId);
+  const suggested =
+    (lastPlan && isForProfile(lastPlan.audience, profile.id) ? lastPlan : undefined) ??
+    forProfile.find((p) => p.audience?.includes(profile.id)) ??
+    forProfile[0] ??
+    plans[0];
+  const tip = profile.tips.length ? profile.tips[new Date().getDate() % profile.tips.length] : undefined;
   const activeSkills = SKILLS.filter((s) => (skillProgress[s.id] ?? 0) > 0).slice(0, 3);
 
   return (
     <Screen>
+      <ProfileSwitcher />
+      {profile.id !== 'general' && (
+        <Card>
+          <ThemedText type="smallBold">Profil {profile.label}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {profile.description}
+          </ThemedText>
+          {tip && <ThemedText type="small">💡 {tip}</ThemedText>}
+          <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
+            Máš-li zdravotní potíže (srdce, tlak, klouby, osteoporóza), poraď se před začátkem s lékařem.
+          </ThemedText>
+        </Card>
+      )}
       <View style={styles.stats}>
         <Stat label="Tento týden" value={sessionsThisWeek(sessions)} />
         <Stat label="Týdnů v řadě" value={weekStreak(sessions)} />
         <Stat label="Celkem" value={sessions.length} />
       </View>
 
-      <SectionTitle>{last ? 'Pokračuj' : 'Začni'}</SectionTitle>
+      <SectionTitle>{lastPlan === suggested ? 'Pokračuj' : 'Doporučený trénink'}</SectionTitle>
       <Card>
         <ThemedText type="subtitle" style={styles.planTitle}>
           {suggested.name}
@@ -94,4 +116,5 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: Spacing.two },
   stat: { flex: 1, alignItems: 'center', gap: 0 },
   planTitle: { fontSize: 22, lineHeight: 28 },
+  disclaimer: { fontSize: 12, lineHeight: 16 },
 });

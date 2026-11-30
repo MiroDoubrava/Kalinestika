@@ -6,12 +6,13 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, EmptyState, SectionTitle, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { formatTarget, getExercise } from '@/data/exercises';
+import { adjustedRest } from '@/data/profiles';
 import { confirm } from '@/lib/confirm';
 import { newId, useAppStore } from '@/store/app-store';
 
 export default function PlanDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getPlan, deletePlan, savePlan } = useAppStore();
+  const { getPlan, deletePlan, savePlan, profile } = useAppStore();
   const plan = getPlan(id);
 
   if (!plan) return <EmptyState icon="alert-circle" title="Plán nenalezen" />;
@@ -31,6 +32,11 @@ export default function PlanDetail() {
         icon="play"
         onPress={() => router.push({ pathname: '/workout/[planId]', params: { planId: plan.id } })}
       />
+      {profile.restMultiplier !== 1 && (
+        <ThemedText type="small" themeColor="textSecondary">
+          Pauzy jsou prodloužené o {Math.round((profile.restMultiplier - 1) * 100)} % pro profil {profile.label}.
+        </ThemedText>
+      )}
       <SectionTitle>Cviky</SectionTitle>
       {plan.items.map((item, i) => {
         const ex = getExercise(item.exerciseId);
@@ -39,7 +45,7 @@ export default function PlanDetail() {
           <ExerciseRow
             key={item.exerciseId + i}
             exercise={ex}
-            subtitle={`${formatTarget(ex, item.sets, item.value)} · pauza ${item.restSec} s`}
+            subtitle={`${formatTarget(ex, item.sets, item.value)} · pauza ${adjustedRest(profile, item.restSec)} s`}
             onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.id } })}
           />
         );

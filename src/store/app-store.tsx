@@ -11,7 +11,8 @@ import {
 } from 'react';
 
 import { BUILT_IN_PLANS } from '@/data/plans';
-import type { Plan, Session } from '@/data/types';
+import { PROFILES, type Profile } from '@/data/profiles';
+import type { Plan, ProfileId, Session } from '@/data/types';
 
 const STORAGE_KEY = 'kalistenika/state/v1';
 
@@ -20,12 +21,20 @@ type PersistedState = {
   sessions: Session[];
   /** Index aktuálního kroku pro každou dovednost (kroky s nižším indexem jsou splněné). */
   skillProgress: Record<string, number>;
+  profileId: ProfileId;
 };
 
-const EMPTY_STATE: PersistedState = { customPlans: [], sessions: [], skillProgress: {} };
+const EMPTY_STATE: PersistedState = {
+  customPlans: [],
+  sessions: [],
+  skillProgress: {},
+  profileId: 'general',
+};
 
 type AppStore = PersistedState & {
   ready: boolean;
+  profile: Profile;
+  setProfile: (id: ProfileId) => void;
   plans: Plan[];
   getPlan: (id: string) => Plan | undefined;
   savePlan: (plan: Plan) => void;
@@ -94,12 +103,20 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, skillProgress: { ...s.skillProgress, [skillId]: step } }));
   }, []);
 
+  const setProfile = useCallback((profileId: ProfileId) => {
+    setState((s) => ({ ...s, profileId }));
+  }, []);
+
+  const profile = PROFILES[state.profileId] ?? PROFILES.general;
+
   const resetAll = useCallback(() => setState(EMPTY_STATE), []);
 
   const value = useMemo<AppStore>(
     () => ({
       ...state,
       ready,
+      profile,
+      setProfile,
       plans,
       getPlan,
       savePlan,
@@ -109,7 +126,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setSkillStep,
       resetAll,
     }),
-    [state, ready, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
+    [state, ready, profile, setProfile, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
   );
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>;

@@ -1,4 +1,7 @@
-export type Category = 'push' | 'pull' | 'legs' | 'core' | 'skill';
+export type Category = 'push' | 'pull' | 'legs' | 'core' | 'balance' | 'skill';
+
+/** Profil uživatele – mění doporučení, pauzy a upozornění. */
+export type ProfileId = 'general' | 'men50' | 'women50';
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
@@ -40,6 +43,8 @@ export type Plan = {
   description: string;
   items: PlanItem[];
   builtIn?: boolean;
+  /** Pro které profily je plán doporučený (bez uvedení = pro všechny). */
+  audience?: ProfileId[];
 };
 
 export type SkillStep = {
@@ -53,6 +58,8 @@ export type Skill = {
   name: string;
   description: string;
   steps: SkillStep[];
+  /** Pro které profily je dovednost doporučená (bez uvedení = pro všechny). */
+  audience?: ProfileId[];
 };
 
 export type LoggedSet = {

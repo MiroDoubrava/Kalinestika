@@ -2,13 +2,16 @@ import { router } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, SectionTitle, Screen } from '@/components/ui';
+import { isForProfile } from '@/data/profiles';
 import type { Plan } from '@/data/types';
 import { useAppStore } from '@/store/app-store';
 
 export default function PlansScreen() {
-  const { plans } = useAppStore();
+  const { plans, profile } = useAppStore();
   const custom = plans.filter((p) => !p.builtIn);
   const builtIn = plans.filter((p) => p.builtIn);
+  const recommended = builtIn.filter((p) => isForProfile(p.audience, profile.id));
+  const others = builtIn.filter((p) => !isForProfile(p.audience, profile.id));
 
   return (
     <Screen>
@@ -17,8 +20,14 @@ export default function PlansScreen() {
       {custom.map((p) => (
         <PlanCard key={p.id} plan={p} />
       ))}
-      <SectionTitle>Připravené plány</SectionTitle>
-      {builtIn.map((p) => (
+      <SectionTitle>
+        {profile.id === 'general' ? 'Připravené plány' : `Doporučeno pro profil ${profile.label}`}
+      </SectionTitle>
+      {recommended.map((p) => (
+        <PlanCard key={p.id} plan={p} />
+      ))}
+      {others.length > 0 && <SectionTitle>Další plány</SectionTitle>}
+      {others.map((p) => (
         <PlanCard key={p.id} plan={p} />
       ))}
     </Screen>

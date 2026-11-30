@@ -10,6 +10,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { formatTarget, getExercise } from '@/data/exercises';
 import type { SessionExercise } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
+import { adjustedRest } from '@/data/profiles';
 import { confirm } from '@/lib/confirm';
 import { newId, useAppStore } from '@/store/app-store';
 
@@ -22,7 +23,7 @@ function buzz() {
 export default function WorkoutScreen() {
   const { planId } = useLocalSearchParams<{ planId: string }>();
   const theme = useTheme();
-  const { getPlan, addSession } = useAppStore();
+  const { getPlan, addSession, profile } = useAppStore();
   const plan = getPlan(planId);
 
   const [startedAt] = useState(() => Date.now());
@@ -69,7 +70,7 @@ export default function WorkoutScreen() {
         i !== ei ? e : { ...e, sets: e.sets.map((s, j) => (j === si ? { ...s, done: !s.done } : s)) },
       ),
     );
-    const rest = plan.items[ei]?.restSec ?? 0;
+    const rest = adjustedRest(profile, plan.items[ei]?.restSec ?? 0);
     if (!wasDone && rest > 0) {
       setNow(Date.now());
       setTimer({ kind: 'rest', endsAt: Date.now() + rest * 1000, total: rest, label: 'Pauza' });
@@ -125,6 +126,16 @@ export default function WorkoutScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Hotovo {doneSets} z {totalSets} sérií. Uprav počet, pokud se lišil od plánu, a odškrtni sérii.
         </ThemedText>
+
+        {profile.warmup.length > 0 && doneSets === 0 && (
+          <Card>
+            <ThemedText type="smallBold">🔥 Nejdřív rozcvička (5–10 min)</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {profile.warmup.map((id) => getExercise(id)?.name).join(' · ')}, k tomu pár minut chůze na místě
+              nebo kroužení rameny. Cvič bez bolesti v kloubech.
+            </ThemedText>
+          </Card>
+        )}
 
         {exercises.map((e, ei) => {
           const ex = getExercise(e.exerciseId);
