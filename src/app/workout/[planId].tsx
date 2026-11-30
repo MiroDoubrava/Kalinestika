@@ -1,0 +1,226 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Button, Card, EmptyState, ProgressBar, Screen, Stepper } from '@/components/ui';
+import { Radius, Spacing } from '@/constants/theme';
+import { formatTarget, getExercise } from '@/data/exercises';
+import type { SessionExercise } from '@/data/types';
+import { useTheme } from '@/hooks/use-theme';
+import { confirm } from '@/lib/confirm';
+import { newId, useAppStore } from '@/store/app-store';
+
+type Timer = { kind: 'rest' | 'hold'; endsAt: number; total: number; label: string } | null;
+
+function buzz() {
+  if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+}
+
+export default function WorkoutScreen() {
+  const { planId } = useLocalSearchParams<{ planId: string }>();
+  const theme = useTheme();
+  const { getPlan, addSession } = useAppStore();
+  const plan = getPlan(planId);
+
+  const [startedAt] = useState(() => Date.now());
+  const [exercises, setExercises] = useState<SessionExercise[]>(
+    () =>
+      plan?.items.map((i) => ({
+        exerciseId: i.exerciseId,
+        targetValue: i.value,
+        sets: Array.from({ length: i.sets }, () => ({ value: i.value, done: false })),
+      })) ?? [],
+  );
+  const [timer, setTimer] = useState<Timer>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!timer) return;
+    const t = setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      if (n >= timer.endsAt) {
+        buzz();
+        setTimer(null);
+      }
+    }, 250);
+    return () => clearInterval(t);
+  }, [timer]);
+
+  if (!plan) return <EmptyState icon="alert-circle" title="Plán nenalezen" />;
+
+  const totalSets = exercises.reduce((n, e) => n + e.sets.length, 0);
+  const doneSets = exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
+
+  const setValue = (ei: number, si: number, value: number) =>
+    setExercises((list) =>
+      list.map((e, i) =>
+        i !== ei ? e : { ...e, sets: e.sets.map((s, j) => (j === si ? { ...s, value } : s)) },
+      ),
+    );
+
+  const toggle = (ei: number, si: number) => {
+    const wasDone = exercises[ei].sets[si].done;
+    setExercises((list) =>
+      list.map((e, i) =>
+        i !== ei ? e : { ...e, sets: e.sets.map((s, j) => (j === si ? { ...s, done: !s.done } : s)) },
+      ),
+    );
+    const rest = plan.items[ei]?.restSec ?? 0;
+    if (!wasDone && rest > 0) {
+      setNow(Date.now());
+      setTimer({ kind: 'rest', endsAt: Date.now() + rest * 1000, total: rest, label: 'Pauza' });
+    }
+  };
+
+  const startHold = (ei: number, si: number) => {
+    const ex = getExercise(exercises[ei].exerciseId);
+    const sec = exercises[ei].sets[si].value;
+    setNow(Date.now());
+    setTimer({ kind: 'hold', endsAt: Date.now() + sec * 1000, total: sec, label: ex?.name ?? 'Výdrž' });
+  };
+
+  const finish = () => {
+    const done = exercises.filter((e) => e.sets.some((s) => s.done));
+    if (done.length > 0) {
+      addSession({
+        id: newId('session'),
+        planId: plan.id,
+        planName: plan.name,
+        startedAt,
+        finishedAt: Date.now(),
+        exercises: done,
+      });
+    }
+    router.back();
+  };
+
+  const remaining = timer ? Math.max(0, Math.ceil((timer.endsAt - now) / 1000)) : 0;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <Stack.Screen
+        options={{
+          title: plan.name,
+          headerLeft: () => (
+            <Pressable
+              hitSlop={10}
+              onPress={() =>
+                doneSets === 0
+                  ? router.back()
+                  : confirm('Zahodit trénink?', 'Zapsané série nebudou uloženy.', () => router.back(), 'Zahodit')
+              }>
+              <ThemedText type="small" themeColor="danger">
+                Zrušit
+              </ThemedText>
+            </Pressable>
+          ),
+        }}
+      />
+      <Screen>
+        <ProgressBar value={totalSets ? doneSets / totalSets : 0} />
+        <ThemedText type="small" themeColor="textSecondary">
+          Hotovo {doneSets} z {totalSets} sérií. Uprav počet, pokud se lišil od plánu, a odškrtni sérii.
+        </ThemedText>
+
+        {exercises.map((e, ei) => {
+          const ex = getExercise(e.exerciseId);
+          const isTime = ex?.measure === 'time';
+          return (
+            <Card key={e.exerciseId + ei}>
+              <Pressable onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}>
+                <ThemedText type="smallBold">{ex?.name}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Plán: {formatTarget(ex, e.sets.length, e.targetValue)}
+                  {ex?.cues[0] ? ` · ${ex.cues[0]}` : ''}
+                </ThemedText>
+              </Pressable>
+              {e.sets.map((s, si) => (
+                <View key={si} style={styles.setRow}>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.setNo}>
+                    {si + 1}.
+                  </ThemedText>
+                  <Stepper
+                    value={s.value}
+                    min={0}
+                    step={isTime ? 5 : 1}
+                    suffix={isTime ? ' s' : ''}
+                    onChange={(v) => setValue(ei, si, v)}
+                  />
+                  <View style={{ flex: 1 }} />
+                  {isTime && !s.done && (
+                    <Pressable hitSlop={6} onPress={() => startHold(ei, si)} accessibilityLabel="Spustit výdrž">
+                      <Ionicons name="timer-outline" size={26} color={theme.accent} />
+                    </Pressable>
+                  )}
+                  <Pressable
+                    hitSlop={6}
+                    onPress={() => toggle(ei, si)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: s.done }}>
+                    <Ionicons
+                      name={s.done ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={30}
+                      color={s.done ? theme.success : theme.textSecondary}
+                    />
+                  </Pressable>
+                </View>
+              ))}
+            </Card>
+          );
+        })}
+
+        <Button title="Dokončit trénink" icon="flag" onPress={finish} disabled={doneSets === 0} />
+        <View style={{ height: timer ? 90 : 0 }} />
+      </Screen>
+
+      {timer && (
+        <View style={[styles.timer, { backgroundColor: theme.backgroundSelected, borderColor: theme.border }]}>
+          <View style={{ flex: 1, gap: Spacing.one }}>
+            <ThemedText type="small" themeColor="textSecondary">
+              {timer.kind === 'rest' ? 'Pauza' : `Výdrž – ${timer.label}`}
+            </ThemedText>
+            <ThemedText type="subtitle" style={styles.timerText}>
+              {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
+            </ThemedText>
+            <ProgressBar value={1 - remaining / timer.total} />
+          </View>
+          <View style={{ gap: Spacing.two }}>
+            <Pressable
+              onPress={() => setTimer({ ...timer, endsAt: timer.endsAt + 15000, total: timer.total + 15 })}
+              style={[styles.timerBtn, { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText type="smallBold">+15 s</ThemedText>
+            </Pressable>
+            <Pressable onPress={() => setTimer(null)} style={[styles.timerBtn, { backgroundColor: theme.accent }]}>
+              <ThemedText type="smallBold" style={{ color: theme.accentText }}>
+                Přeskočit
+              </ThemedText>
+            </Pressable>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: 2 },
+  setNo: { width: 20 },
+  timer: {
+    position: 'absolute',
+    left: Spacing.three,
+    right: Spacing.three,
+    bottom: Spacing.four,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    padding: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  timerText: { fontVariant: ['tabular-nums'] },
+  timerBtn: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.md, alignItems: 'center' },
+});

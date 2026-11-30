@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# Kalistenika
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobilní aplikace pro trénink s vlastní vahou (kalistenika). Postavená na **Expo (SDK 58) + React Native + TypeScript + Expo Router**.
 
-## Get started
+## Funkce (v1)
 
-1. Install dependencies
+- **Knihovna cviků** – 37 cviků (tlak, tah, nohy, střed těla, dovednosti) s popisem, technikou, svaly, vybavením a odkazy na lehčí/těžší variantu.
+- **Tréninkové plány** – 4 připravené plány + vlastní plány (série, opakování/výdrž, pauza, pořadí).
+- **Běžící trénink** – odškrtávání sérií, úprava skutečného počtu, automatický časovač pauzy a odpočet výdrží.
+- **Záznam a pokrok** – historie tréninků, graf tréninků po týdnech, osobní rekordy, graf vývoje u každého cviku, série týdnů v řadě.
+- **Progrese dovedností** – 8 cest (první shyb, muscle-up, klik na jedné ruce, stojka, front lever, planche, L-sed, pistolový dřep). Aplikace pozná, když jsi v tréninku splnil cíl kroku.
 
-   ```bash
-   npm install
-   ```
+Data se ukládají lokálně v zařízení (AsyncStorage).
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Spuštění
 
 ```bash
-npm run reset-project
+npm install
+npx expo start        # pak naskenuj QR kód v aplikaci Expo Go, nebo stiskni a / i / w
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Kontroly
 
-### Other setup steps
+```bash
+npx tsc --noEmit
+npx expo lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Struktura
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/
+  app/              obrazovky (Expo Router)
+    (tabs)/         Dnes, Cviky, Plány, Dovednosti, Pokrok
+    exercise/[id]   detail cviku
+    skill/[id]      cesta k dovednosti
+    plan/[id]       detail plánu, plan/edit editor
+    workout/[planId] běžící trénink
+  components/       sdílené UI
+  data/             cviky, dovednosti, připravené plány, typy
+  lib/              statistiky, pomocné funkce
+  store/            stav aplikace + ukládání
+```
