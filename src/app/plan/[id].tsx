@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ExerciseRow } from '@/components/exercise-row';
+import { LymphNotice } from '@/components/lymph-notice';
 import { ThemedText } from '@/components/themed-text';
 import { Button, EmptyState, SectionTitle, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -37,6 +38,7 @@ export default function PlanDetail() {
           Pauzy jsou prodloužené o {Math.round((profile.restMultiplier - 1) * 100)} % pro profil {profile.label}.
         </ThemedText>
       )}
+      {plan.id.startsWith('lymph') && <LymphNotice />}
       <SectionTitle>Cviky</SectionTitle>
       {plan.items.map((item, i) => {
         const ex = getExercise(item.exerciseId);

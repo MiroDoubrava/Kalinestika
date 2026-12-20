@@ -18,8 +18,8 @@ const crossed = (torso: number) => a(torso + 160, torso + 20);
 // ---------- tlakové ----------
 const pushup = (hand: number, arm2?: Pose['arm2']): Animation => ({
   frames: [
-    { hip: [96.9, 111.9], torso: -24.4, arm: to(hand, 140), arm2, leg: to(35, 140) },
-    { hip: [102, 128.2], torso: -10, arm: to(hand, 140), arm2, leg: to(35, 140) },
+    { hip: [96.9, 111.9], torso: -24.4, arm: to(hand, 140), arm2, leg: to(35, 140), ankle: 107 },
+    { hip: [102, 128.2], torso: -10, arm: to(hand, 140), arm2, leg: to(35, 140), ankle: 107 },
   ],
 });
 
@@ -51,7 +51,7 @@ const flHang: Pose = {
 };
 const lever = (leg: Vec, leg2?: Vec): Animation => ({
   props: [{ kind: 'bar', at: FL_BAR }],
-  frames: [flHang, { hip: [102, 18], torso: 0, arm: to(FL_BAR[0], FL_BAR[1]), leg: { a: leg }, leg2: leg2 && { a: leg2 } }],
+  frames: [flHang, { hip: [102, 18], torso: 0, arm: to(FL_BAR[0], FL_BAR[1]), leg: { a: leg }, leg2: leg2 && { a: leg2 }, ankle: 90 }],
   durations: [1400],
   hold: [500, 2000],
 });
@@ -71,6 +71,7 @@ const allFours = (extra: Partial<Pose>): Pose => ({
   torso: -19.6,
   arm: to(127, 140),
   leg: a(90, 180),
+  ankle: 90,
   ...extra,
 });
 
@@ -79,15 +80,15 @@ export const ANIMATIONS: Record<string, Animation> = {
   'wall-pushup': {
     props: [{ kind: 'wall', x: 150 }],
     frames: [
-      { hip: [85.5, 77], torso: -68, arm: to(150, 38), leg: to(60, 140), leg2: to(64, 140) },
-      { hip: [94, 81], torso: -60, arm: to(150, 38), leg: to(60, 140), leg2: to(64, 140) },
+      { hip: [85.5, 77], torso: -68, arm: to(150, 38), leg: to(60, 140), leg2: to(64, 140), ankle: -22 },
+      { hip: [94, 81], torso: -60, arm: to(150, 38), leg: to(60, 140), leg2: to(64, 140), ankle: -22 },
     ],
   },
   'incline-pushup': {
     props: [{ kind: 'box', x: 145, y: 105, w: 60 }],
     frames: [
-      { hip: [104.5, 93.4], torso: -43.3, arm: to(160, 105), leg: to(55, 140) },
-      { hip: [113.9, 106], torso: -30, arm: to(160, 105), leg: to(55, 140) },
+      { hip: [104.5, 93.4], torso: -43.3, arm: to(160, 105), leg: to(55, 140), ankle: 133 },
+      { hip: [113.9, 106], torso: -30, arm: to(160, 105), leg: to(55, 140), ankle: 133 },
     ],
   },
   pushup: pushup(145),
@@ -96,15 +97,15 @@ export const ANIMATIONS: Record<string, Animation> = {
   'one-arm-pushup': pushup(147, a(165, 165)),
   'pike-pushup': {
     frames: [
-      { hip: [102, 78], torso: 35, arm: to(160, 140), leg: to(70, 140) },
-      { hip: [112, 80], torso: 55, arm: to(160, 140), leg: to(70, 140) },
+      { hip: [102, 78], torso: 35, arm: to(160, 140), leg: to(70, 140), ankle: -25 },
+      { hip: [112, 80], torso: 55, arm: to(160, 140), leg: to(70, 140), ankle: -25 },
     ],
   },
   'wall-hspu': {
     props: [{ kind: 'wall', x: 133 }],
     frames: [
-      { hip: [122, 44], torso: 90, arm: to(122, 140), leg: a(-84, -84), leg2: a(-80, -80) },
-      { hip: [122, 67], torso: 90, arm: to(122, 140), leg: a(-84, -84), leg2: a(-80, -80) },
+      { hip: [122, 44], torso: 90, arm: to(122, 140), leg: a(-84, -84), leg2: a(-80, -80), ankle: 90 },
+      { hip: [122, 67], torso: 90, arm: to(122, 140), leg: a(-84, -84), leg2: a(-80, -80), ankle: 90 },
     ],
     durations: [1100],
   },
@@ -133,8 +134,8 @@ export const ANIMATIONS: Record<string, Animation> = {
   'australian-row': {
     props: [{ kind: 'bar', at: [120, 85], posts: true }],
     frames: [
-      { hip: [79.8, 135.4], torso: -3.9, arm: to(120, 85), leg: to(12, 140) },
-      { hip: [75.9, 116.7], torso: -20, arm: { to: [120, 85], bend: -1 }, leg: to(12, 140) },
+      { hip: [79.8, 135.4], torso: -3.9, arm: to(120, 85), leg: to(12, 140), ankle: 180 },
+      { hip: [75.9, 116.7], torso: -20, arm: { to: [120, 85], bend: -1 }, leg: to(12, 140), ankle: 180 },
     ],
   },
   'negative-pullup': {
@@ -228,7 +229,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     props: [{ kind: 'box', x: 90, y: 112, w: 60 }],
     frames: [
       { hip: [106, 44], torso: -90, arm: a(...DOWN), leg: to(104, 112) },
-      { hip: [106, 36], torso: -90, arm: a(...DOWN), leg: to(104, 104) },
+      { hip: [106, 36], torso: -90, arm: a(...DOWN), leg: to(104, 104), ankle: 47 },
     ],
     durations: [600],
     hold: [300, 600],
@@ -237,7 +238,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     props: [{ kind: 'chair', x: 140, seatY: 104, w: 40 }],
     frames: [
       { hip: [106, 72], torso: -90, arm: a(20, 40), leg: to(104, 140) },
-      { hip: [106, 64], torso: -90, arm: a(25, 40), leg: to(104, 132) },
+      { hip: [106, 64], torso: -90, arm: a(25, 40), leg: to(104, 132), ankle: 47 },
     ],
     durations: [700],
     back: [180],
@@ -246,12 +247,12 @@ export const ANIMATIONS: Record<string, Animation> = {
 
   // ===== STŘED TĚLA =====
   plank: {
-    frames: [{ hip: [84.2, 124.6], torso: -13, arm: a(90, 0), leg: to(18, 140) }],
+    frames: [{ hip: [84.2, 124.6], torso: -13, arm: a(90, 0), leg: to(18, 140), ankle: 103 }],
   },
   'side-plank': {
     frames: [
-      { hip: [84.2, 124.6], torso: -13, arm: a(90, 0), arm2: a(-90, -90), leg: to(18, 140) },
-      { hip: [84, 132], torso: -21, arm: a(90, 0), arm2: a(-90, -90), leg: to(18, 140) },
+      { hip: [84.2, 124.6], torso: -13, arm: a(90, 0), arm2: a(-90, -90), leg: to(18, 140), ankle: 103 },
+      { hip: [84, 132], torso: -21, arm: a(90, 0), arm2: a(-90, -90), leg: to(18, 140), ankle: 103 },
     ],
     durations: [1300],
     hold: [1500, 300],
@@ -265,7 +266,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     back: [1200],
   },
   'hollow-hold': {
-    frames: [{ hip: [100, 132], torso: 195, arm: a(192, 192), leg: a(-12, -12) }],
+    frames: [{ hip: [100, 132], torso: 195, arm: a(192, 192), leg: a(-12, -12), ankle: 90 }],
   },
   'dead-bug': {
     frames: [
@@ -299,7 +300,7 @@ export const ANIMATIONS: Record<string, Animation> = {
   },
   'l-sit': {
     props: [{ kind: 'handles', at: [110, 118] }],
-    frames: [{ hip: [104, 116], torso: -82.5, arm: to(110, 118), leg: a(0, 0), leg2: a(2, 2) }],
+    frames: [{ hip: [104, 116], torso: -82.5, arm: to(110, 118), leg: a(0, 0), leg2: a(2, 2), ankle: 90 }],
   },
 
   // ===== ROVNOVÁHA A MOBILITA =====
@@ -340,6 +341,117 @@ export const ANIMATIONS: Record<string, Animation> = {
     hold: [400, 800],
   },
 
+  // ===== LYMFA =====
+  'diaphragm-breathing': {
+    frames: [
+      lying({ arm: a(-20, 10) }),
+      lying({ arm: a(-26, 6), spine: -7 }),
+    ],
+    durations: [2600],
+    back: [3200],
+    hold: [400, 600],
+  },
+  'ankle-pumps': {
+    frames: [
+      lying({ leg: a(-4, -4), leg2: a(-2, -2), ankle: -25 }),
+      lying({ leg: a(-4, -4), leg2: a(-2, -2), ankle: 45 }),
+    ],
+    durations: [600],
+    hold: [150, 150],
+  },
+  'heel-bounce': {
+    frames: [
+      { hip: [106, 72], torso: -90, arm: a(...DOWN), leg: to(104, 140) },
+      { hip: [106, 67], torso: -90, arm: a(...DOWN), leg: to(104, 135), ankle: 27 },
+    ],
+    durations: [250],
+    back: [220],
+    hold: [60, 60],
+  },
+  'march-in-place': {
+    frames: [
+      { hip: [110, 72], torso: -90, arm: a(125, 115), arm2: a(55, 65), leg: a(5, 95), leg2: a(90, 90) },
+      { hip: [110, 72], torso: -90, arm: a(...DOWN), leg: a(90, 90) },
+      { hip: [110, 72], torso: -90, arm: a(55, 65), arm2: a(125, 115), leg: a(90, 90), leg2: a(5, 95) },
+    ],
+    durations: [450, 450],
+    hold: [150, 150],
+  },
+  'arm-circles': {
+    frames: [
+      { hip: [108, 72], torso: -90, arm: a(...DOWN), leg: to(110, 140) },
+      { hip: [108, 72], torso: -90, arm: a(0, 0), leg: to(110, 140) },
+      { hip: [108, 72], torso: -90, arm: a(-90, -90), leg: to(110, 140) },
+      { hip: [108, 72], torso: -90, arm: a(-180, -180), leg: to(110, 140) },
+      { hip: [108, 72], torso: -90, arm: a(-270, -270), leg: to(110, 140) },
+    ],
+    durations: [450, 450, 450, 450],
+    hold: [300, 300],
+  },
+  'legs-up-wall': {
+    props: [{ kind: 'wall', x: 147 }],
+    frames: [
+      { hip: [138, 131], torso: 180, arm: a(178, 178), leg: a(-90, -90), leg2: a(-92, -92) },
+      { hip: [138, 131], torso: 180, arm: a(178, 178), leg: a(-90, -90), leg2: a(-92, -92), ankle: 35 },
+    ],
+    durations: [1200],
+    hold: [1500, 600],
+  },
+
+  'overhead-reach': {
+    frames: [
+      { hip: [108, 72], torso: -90, arm: a(...DOWN), leg: to(110, 140) },
+      { hip: [108, 66.5], torso: -92, head: -12, arm: a(-95, -95), leg: to(110, 134.5), ankle: 30 },
+    ],
+    durations: [1800],
+    back: [2200],
+    hold: [400, 500],
+  },
+  'pump-squat': {
+    frames: [
+      { hip: [106, 72], torso: -90, arm: a(...DOWN), leg: to(110, 140) },
+      { hip: [97, 94], torso: -72, arm: a(-8, -8), leg: to(110, 140) },
+    ],
+    durations: [600],
+    back: [600],
+    hold: [100, 100],
+  },
+  'leg-swings': {
+    frames: [
+      { hip: [110, 72], torso: -90, arm: a(60, 60), arm2: a(120, 120), leg: a(55, 60), leg2: to(110, 140) },
+      { hip: [110, 72], torso: -90, arm: a(60, 60), arm2: a(120, 120), leg: a(128, 120), leg2: to(110, 140) },
+    ],
+    durations: [700],
+    hold: [80, 80],
+  },
+  'knee-to-chest': {
+    frames: [
+      lying({ leg: a(-125, 10), leg2: a(-2, -2) }),
+      lying({ leg: a(-3, -3), leg2: a(-2, -2) }),
+      lying({ leg: a(-3, -3), leg2: a(-125, 10) }),
+    ],
+    durations: [900, 900],
+    hold: [500, 500],
+  },
+  'bicycle-legs': {
+    frames: [
+      lying({ leg: a(-115, 15), leg2: a(-35, -35) }),
+      lying({ leg: a(-70, -50), leg2: a(-80, 30) }),
+      lying({ leg: a(-35, -35), leg2: a(-115, 15) }),
+    ],
+    durations: [450, 450],
+    hold: [50, 50],
+  },
+  'lying-arm-raise': {
+    frames: [
+      lying({ arm: a(2, 0) }),
+      lying({ arm: a(-90, -90) }),
+      lying({ arm: a(178, 178) }),
+    ],
+    durations: [1000, 1000],
+    hold: [400, 600],
+  },
+
   // ===== DOVEDNOSTI =====
   'crow-pose': {
     frames: [
@@ -350,8 +462,8 @@ export const ANIMATIONS: Record<string, Animation> = {
   },
   'planche-lean': {
     frames: [
-      { hip: [82.5, 113.2], torso: -23.2, arm: to(125, 140), leg: to(20, 140) },
-      { hip: [95, 114.3], torso: -22.2, arm: to(125, 140), leg: to(32, 140) },
+      { hip: [82.5, 113.2], torso: -23.2, arm: to(125, 140), leg: to(20, 140), ankle: 113 },
+      { hip: [95, 114.3], torso: -22.2, arm: to(125, 140), leg: to(32, 140), ankle: 113 },
     ],
     durations: [1200],
     hold: [400, 1500],
@@ -364,19 +476,19 @@ export const ANIMATIONS: Record<string, Animation> = {
     durations: [1500],
   },
   'straddle-planche': {
-    frames: [{ hip: [72, 98], torso: -5, arm: to(112, 140), leg: a(178, 178), leg2: a(172, 172) }],
+    frames: [{ hip: [72, 98], torso: -5, arm: to(112, 140), leg: a(178, 178), leg2: a(172, 172), ankle: 90 }],
   },
   'tuck-front-lever': lever([-30, 160]),
   'adv-tuck-front-lever': lever([-90, 180]),
   'front-lever': lever([180, 180], [178, 178]),
   'wall-handstand': {
     props: [{ kind: 'wall', x: 152 }],
-    frames: [{ hip: [138, 44], torso: 99.5, arm: to(128, 140), leg: a(-80, -80), leg2: a(-82, -82) }],
+    frames: [{ hip: [138, 44], torso: 99.5, arm: to(128, 140), leg: a(-80, -80), leg2: a(-82, -82), ankle: 90 }],
   },
   'freestanding-handstand': {
     frames: [
-      { hip: [109, 44], torso: 88, arm: to(110, 140), leg: a(-92, -92), leg2: a(-90, -90) },
-      { hip: [111, 44], torso: 92, arm: to(110, 140), leg: a(-88, -88), leg2: a(-86, -86) },
+      { hip: [109, 44], torso: 88, arm: to(110, 140), leg: a(-92, -92), leg2: a(-90, -90), ankle: 90 },
+      { hip: [111, 44], torso: 92, arm: to(110, 140), leg: a(-88, -88), leg2: a(-86, -86), ankle: 90 },
     ],
     durations: [1300],
   },

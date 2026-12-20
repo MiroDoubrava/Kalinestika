@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { BarChart } from '@/components/bar-chart';
+import { LymphNotice } from '@/components/lymph-notice';
 import { ExerciseAnimation } from '@/components/exercise-animation';
 import { ExerciseRow } from '@/components/exercise-row';
 import { ThemedText } from '@/components/themed-text';
@@ -58,6 +59,8 @@ export default function ExerciseDetail() {
           )}
         </Card>
       )}
+
+      {exercise.category === 'lymph' && <LymphNotice />}
 
       <SectionTitle>Technika</SectionTitle>
       <Card>

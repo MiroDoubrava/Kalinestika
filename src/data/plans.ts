@@ -55,6 +55,52 @@ export const BUILT_IN_PLANS: Plan[] = [
       { exerciseId: 'tuck-l-sit', sets: 3, value: 15, restSec: 60 },
     ],
   },
+  // ---------- LYMFA ----------
+  {
+    id: 'lymph-morning',
+    name: 'Lymfa – ranní rozproudění',
+    description:
+      'Asi 10 minut jemného pohybu, který rozproudí lymfu. Ideální ráno nebo po dlouhém sezení. Klidně denně.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'diaphragm-breathing', sets: 2, value: 60, restSec: 15 },
+      { exerciseId: 'ankle-pumps', sets: 2, value: 20, restSec: 15 },
+      { exerciseId: 'march-in-place', sets: 2, value: 40, restSec: 30 },
+      { exerciseId: 'arm-circles', sets: 2, value: 10, restSec: 30 },
+      { exerciseId: 'heel-bounce', sets: 2, value: 30, restSec: 30 },
+      { exerciseId: 'cat-cow', sets: 1, value: 10, restSec: 15 },
+      { exerciseId: 'legs-up-wall', sets: 1, value: 120, restSec: 0 },
+    ],
+  },
+  {
+    id: 'lymph-lying',
+    name: 'Lymfa – vleže a šetrně',
+    description:
+      'Jen vleže, bez zátěže kloubů. Vhodné večer, při oteklých nohou nebo pro začátek po nemoci.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'diaphragm-breathing', sets: 2, value: 90, restSec: 15 },
+      { exerciseId: 'ankle-pumps', sets: 3, value: 20, restSec: 15 },
+      { exerciseId: 'knee-to-chest', sets: 2, value: 10, restSec: 20 },
+      { exerciseId: 'lying-arm-raise', sets: 2, value: 8, restSec: 20 },
+      { exerciseId: 'glute-bridge', sets: 2, value: 8, restSec: 30 },
+      { exerciseId: 'legs-up-wall', sets: 1, value: 180, restSec: 0 },
+    ],
+  },
+  {
+    id: 'lymph-standing',
+    name: 'Lymfa – ve stoje (i v práci)',
+    description: 'Krátká pauza od sezení, stačí kousek místa a židle. Zvládneš ji i v kanceláři, 2–3× denně.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'overhead-reach', sets: 1, value: 6, restSec: 15 },
+      { exerciseId: 'march-in-place', sets: 2, value: 40, restSec: 20 },
+      { exerciseId: 'heel-bounce', sets: 2, value: 30, restSec: 20 },
+      { exerciseId: 'arm-circles', sets: 2, value: 10, restSec: 20 },
+      { exerciseId: 'leg-swings', sets: 2, value: 10, restSec: 20 },
+      { exerciseId: 'pump-squat', sets: 2, value: 12, restSec: 30 },
+    ],
+  },
   // ---------- MUŽI 50+ ----------
   {
     id: 'men50-strength',

@@ -27,6 +27,8 @@ export type Pose = {
   arm2?: Limb;
   leg: Limb;
   leg2?: Limb;
+  /** Natažení špičky v kotníku (+ = špička od těla / na špičky, − = přitažení k sobě). */
+  ankle?: number;
 };
 
 export type Prop =
@@ -52,7 +54,7 @@ export type Animation = {
 export const FLOOR = 140;
 export const DEFAULT_VIEWBOX: [number, number, number, number] = [0, -55, 220, 205];
 
-export const LEN = { torso: 48, neck: 15, headR: 9, upperArm: 26, foreArm: 24, thigh: 34, shin: 34 };
+export const LEN = { torso: 48, neck: 15, headR: 9, upperArm: 26, foreArm: 24, thigh: 34, shin: 34, foot: 11 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -86,12 +88,22 @@ export type Skeleton = {
   arm2: [Vec, Vec];
   leg: [Vec, Vec];
   leg2: [Vec, Vec];
+  foot: Vec;
+  foot2: Vec;
 };
+
+/** Špička chodidla: kolmo na holeň (směrem dopředu), pootočená o úhel v kotníku. */
+function footTip(leg: [Vec, Vec], ankle: number): Vec {
+  const shin = deg(Math.atan2(leg[1][1] - leg[0][1], leg[1][0] - leg[0][0]));
+  return add(leg[1], shin - 90 + ankle, LEN.foot);
+}
 
 export function solve(p: Pose): Skeleton {
   const shoulder = add(p.hip, p.torso, LEN.torso);
   const mid: Vec = [(p.hip[0] + shoulder[0]) / 2, (p.hip[1] + shoulder[1]) / 2];
   const spineCtrl = add(mid, p.torso - 90, p.spine ?? 0);
+  const leg = solveLimb(p.hip, p.leg, LEN.thigh, LEN.shin, -1);
+  const leg2 = solveLimb(p.hip, p.leg2 ?? p.leg, LEN.thigh, LEN.shin, -1);
   return {
     hip: p.hip,
     shoulder,
@@ -99,8 +111,10 @@ export function solve(p: Pose): Skeleton {
     head: add(shoulder, p.torso + (p.head ?? 0), LEN.neck),
     arm: solveLimb(shoulder, p.arm, LEN.upperArm, LEN.foreArm, 1),
     arm2: solveLimb(shoulder, p.arm2 ?? p.arm, LEN.upperArm, LEN.foreArm, 1),
-    leg: solveLimb(p.hip, p.leg, LEN.thigh, LEN.shin, -1),
-    leg2: solveLimb(p.hip, p.leg2 ?? p.leg, LEN.thigh, LEN.shin, -1),
+    leg,
+    leg2,
+    foot: footTip(leg, p.ankle ?? 0),
+    foot2: footTip(leg2, p.ankle ?? 0),
   };
 }
 
@@ -123,6 +137,7 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     arm2: lerpLimb(a.arm2 ?? a.arm, b.arm2 ?? b.arm, t),
     leg: lerpLimb(a.leg, b.leg, t),
     leg2: lerpLimb(a.leg2 ?? a.leg, b.leg2 ?? b.leg, t),
+    ankle: lerp(a.ankle ?? 0, b.ankle ?? 0, t),
   };
 }
 

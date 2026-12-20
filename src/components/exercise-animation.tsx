@@ -122,11 +122,13 @@ export function ExerciseAnimation({ exerciseId, height = 220 }: { exerciseId: st
         <G opacity={0.45}>
           <Seg a={s.hip} b={s.leg2[0]} color={far} />
           <Seg a={s.leg2[0]} b={s.leg2[1]} color={far} />
+          <Seg a={s.leg2[1]} b={s.foot2} color={far} width={STROKE - 1} />
           <Seg a={s.shoulder} b={s.arm2[0]} color={far} />
           <Seg a={s.arm2[0]} b={s.arm2[1]} color={far} />
         </G>
         <Seg a={s.hip} b={s.leg[0]} color={body} />
         <Seg a={s.leg[0]} b={s.leg[1]} color={body} />
+        <Seg a={s.leg[1]} b={s.foot} color={body} width={STROKE - 1} />
         <Path
           d={`M ${s.hip[0]} ${s.hip[1]} Q ${s.spineCtrl[0]} ${s.spineCtrl[1]} ${s.shoulder[0]} ${s.shoulder[1]}`}
           stroke={theme.accent}
