@@ -18,7 +18,7 @@ const crossed = (torso: number) => a(torso + 160, torso + 20);
 // ---------- tlakové ----------
 const pushup = (hand: number, arm2?: Pose['arm2']): Animation => ({
   frames: [
-    { hip: [96.9, 111.9], torso: -24.4, arm: to(hand, 140), arm2, leg: to(35, 140), ankle: 107 },
+    { hip: [96.9, 110.5], torso: -25, arm: to(hand, 140), arm2, leg: to(35, 140), ankle: 107 },
     { hip: [102, 128.2], torso: -10, arm: to(hand, 140), arm2, leg: to(35, 140), ankle: 107 },
   ],
 });
@@ -338,7 +338,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     floor: false,
     frames: [
       { hip: [120, 95], torso: 180, arm: a(-90, -90), arm2: a(-90, -90), leg: a(-90, 0) },
-      { hip: [120, 95], torso: 180, arm: a(-90, -90), arm2: a(-270, -270), leg: a(-90, 0) },
+      { hip: [120, 95], torso: 180, arm: a(-270, -270), arm2: a(-90, -90), leg: a(-90, 0) },
     ],
     durations: [1600],
     hold: [400, 800],
