@@ -22,6 +22,8 @@ type PersistedState = {
   /** Index aktuálního kroku pro každou dovednost (kroky s nižším indexem jsou splněné). */
   skillProgress: Record<string, number>;
   profileId: ProfileId;
+  /** Zvukové signály odpočtu. */
+  soundOn: boolean;
 };
 
 const EMPTY_STATE: PersistedState = {
@@ -29,12 +31,14 @@ const EMPTY_STATE: PersistedState = {
   sessions: [],
   skillProgress: {},
   profileId: 'general',
+  soundOn: true,
 };
 
 type AppStore = PersistedState & {
   ready: boolean;
   profile: Profile;
   setProfile: (id: ProfileId) => void;
+  setSoundOn: (on: boolean) => void;
   plans: Plan[];
   getPlan: (id: string) => Plan | undefined;
   savePlan: (plan: Plan) => void;
@@ -107,6 +111,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, profileId }));
   }, []);
 
+  const setSoundOn = useCallback((soundOn: boolean) => {
+    setState((s) => ({ ...s, soundOn }));
+  }, []);
+
   const profile = PROFILES[state.profileId] ?? PROFILES.general;
 
   const resetAll = useCallback(() => setState(EMPTY_STATE), []);
@@ -117,6 +125,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       ready,
       profile,
       setProfile,
+      setSoundOn,
       plans,
       getPlan,
       savePlan,
@@ -126,7 +135,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setSkillStep,
       resetAll,
     }),
-    [state, ready, profile, setProfile, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
+    [state, ready, profile, setProfile, setSoundOn, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
   );
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>;

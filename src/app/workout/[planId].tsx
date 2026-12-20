@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import type { SessionExercise } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { adjustedRest } from '@/data/profiles';
 import { confirm } from '@/lib/confirm';
+import { keepScreenOn, playSignal, unlockAudio } from '@/lib/sound';
 import { newId, useAppStore } from '@/store/app-store';
 
 type Timer = { kind: 'rest' | 'hold'; endsAt: number; total: number; label: string } | null;
@@ -25,7 +26,7 @@ function buzz() {
 export default function WorkoutScreen() {
   const { planId } = useLocalSearchParams<{ planId: string }>();
   const theme = useTheme();
-  const { getPlan, addSession, profile } = useAppStore();
+  const { getPlan, addSession, profile, soundOn, setSoundOn } = useAppStore();
   const plan = getPlan(planId);
 
   const [startedAt] = useState(() => Date.now());
@@ -42,18 +43,28 @@ export default function WorkoutScreen() {
   const insets = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
 
+  // během tréninku nenechat zhasnout obrazovku (telefon může ležet opodál)
+  useEffect(() => keepScreenOn(), []);
+
+  const lastSecond = useRef<number | null>(null);
   useEffect(() => {
     if (!timer) return;
+    lastSecond.current = null;
     const t = setInterval(() => {
       const n = Date.now();
       setNow(n);
+      const left = Math.ceil((timer.endsAt - n) / 1000);
       if (n >= timer.endsAt) {
         buzz();
+        if (soundOn) playSignal('end');
         setTimer(null);
+      } else if (left !== lastSecond.current && left <= 3 && soundOn) {
+        playSignal('tick');
       }
-    }, 250);
+      lastSecond.current = left;
+    }, 100);
     return () => clearInterval(t);
-  }, [timer]);
+  }, [timer, soundOn]);
 
   if (!plan) return <EmptyState icon="alert-circle" title="Plán nenalezen" />;
 
@@ -76,6 +87,7 @@ export default function WorkoutScreen() {
     );
     const rest = adjustedRest(profile, plan.items[ei]?.restSec ?? 0);
     if (!wasDone && rest > 0) {
+      unlockAudio();
       setNow(Date.now());
       setTimer({ kind: 'rest', endsAt: Date.now() + rest * 1000, total: rest, label: 'Pauza' });
     }
@@ -84,6 +96,8 @@ export default function WorkoutScreen() {
   const startHold = (ei: number, si: number) => {
     const ex = getExercise(exercises[ei].exerciseId);
     const sec = exercises[ei].sets[si].value;
+    unlockAudio();
+    if (soundOn) playSignal('start');
     setNow(Date.now());
     setTimer({ kind: 'hold', endsAt: Date.now() + sec * 1000, total: sec, label: ex?.name ?? 'Výdrž' });
   };
@@ -211,9 +225,24 @@ export default function WorkoutScreen() {
             { backgroundColor: theme.backgroundSelected, borderColor: theme.border, bottom: Spacing.four + insets.bottom },
           ]}>
           <View style={{ flex: 1, gap: Spacing.one }}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {timer.kind === 'rest' ? 'Pauza' : `Výdrž – ${timer.label}`}
-            </ThemedText>
+            <View style={styles.timerHead}>
+              <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }} numberOfLines={1}>
+                {timer.kind === 'rest' ? 'Pauza' : `Výdrž – ${timer.label}`}
+              </ThemedText>
+              <Pressable
+                hitSlop={10}
+                onPress={() => {
+                  unlockAudio();
+                  setSoundOn(!soundOn);
+                }}
+                accessibilityLabel={soundOn ? 'Vypnout zvuk' : 'Zapnout zvuk'}>
+                <Ionicons
+                  name={soundOn ? 'volume-medium' : 'volume-mute'}
+                  size={20}
+                  color={soundOn ? theme.accent : theme.textSecondary}
+                />
+              </Pressable>
+            </View>
             <ThemedText type="subtitle" style={styles.timerText}>
               {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
             </ThemedText>
@@ -255,5 +284,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   timerText: { fontVariant: ['tabular-nums'] },
+  timerHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   timerBtn: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.md, alignItems: 'center' },
 });
