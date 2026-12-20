@@ -446,7 +446,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     frames: [
       lying({ arm: a(2, 0) }),
       lying({ arm: a(-90, -90) }),
-      lying({ arm: a(178, 178) }),
+      lying({ arm: a(-178, -178) }),
     ],
     durations: [1000, 1000],
     hold: [400, 600],
