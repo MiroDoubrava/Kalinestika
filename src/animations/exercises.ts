@@ -455,6 +455,236 @@ export const ANIMATIONS: Record<string, Animation> = {
     hold: [400, 600],
   },
 
+  // ===== PILATES S POMŮCKAMI =====
+  // --- střed těla ---
+  'pi-roller-toe-tap': {
+    props: [{ kind: 'pad', w: 80, h: 13, tone: 'roller', at: [68, 133] }],
+    frames: [
+      { hip: [98, 122], torso: 180, arm: a(21, 21), leg: a(-35, 60), leg2: a(-90, 0) },
+      { hip: [98, 122], torso: 180, arm: a(21, 21), leg: a(-90, 0) },
+      { hip: [98, 122], torso: 180, arm: a(21, 21), leg: a(-90, 0), leg2: a(-35, 60) },
+    ],
+    durations: [900, 900],
+    hold: [300, 300],
+  },
+  'pi-ring-rollback': {
+    props: [{ kind: 'ring' }],
+    frames: [
+      { hip: [88, 132], torso: -78, spine: 4, arm: a(-4, -4), leg: to(138, 140) },
+      { hip: [88, 132], torso: -138, spine: 10, head: 25, arm: a(-35, -35), leg: to(138, 140) },
+    ],
+    durations: [1600],
+    hold: [400, 700],
+  },
+  'pi-step-vsit': {
+    props: [{ kind: 'pad', w: 42, h: 9, tone: 'step', at: [90, 134] }],
+    frames: [
+      { hip: [90, 124], torso: -130, spine: 4, arm: a(-25, -20), leg: a(-42, -42), ankle: 20 },
+      { hip: [90, 124], torso: -122, spine: 6, arm: a(-15, -10), leg: a(-72, 5), ankle: 20 },
+    ],
+    durations: [1000],
+    hold: [300, 300],
+  },
+  'pi-cushion-plank': {
+    props: [{ kind: 'pad', w: 46, h: 16, tone: 'red', at: [160, 132] }],
+    frames: [
+      { hip: [104, 112], torso: -16.9, arm: a(90, 0), leg: to(40, 133), ankle: 100 },
+      { hip: [104, 112], torso: -16.9, arm: a(90, 0), leg: to(37, 108), leg2: to(40, 133), ankle: 100 },
+    ],
+    durations: [900],
+    hold: [600, 900],
+  },
+  'pi-ball-tabletop-drop': {
+    props: [{ kind: 'ball', r: 6, tone: 'pink', at: [96, 134] }],
+    frames: [
+      { hip: [98, 126], torso: 180, arm: a(16, 16), leg: a(-28, 42), leg2: a(-90, 0) },
+      { hip: [98, 126], torso: 180, arm: a(16, 16), leg: a(-90, 0) },
+      { hip: [98, 126], torso: 180, arm: a(16, 16), leg: a(-90, 0), leg2: a(-28, 42) },
+    ],
+    durations: [1000, 1000],
+    hold: [300, 300],
+  },
+  // --- záda ---
+  'pi-roller-bridge': {
+    props: [{ kind: 'ball', r: 8, tone: 'roller', at: [140, 132] }],
+    frames: [
+      { hip: [98, 131], torso: 180, arm: a(10, 10), leg: to(140, 122) },
+      { hip: [92, 109], torso: 152, arm: a(10, 10), leg: to(140, 122) },
+    ],
+    durations: [1300],
+    hold: [400, 900],
+  },
+  'pi-ring-swan': {
+    props: [{ kind: 'ring' }],
+    frames: [
+      { hip: [86, 132], torso: -3, arm: a(-6, -6), leg: a(180, 180), ankle: 90 },
+      { hip: [86, 132], torso: -24, spine: -6, head: -8, arm: a(-14, -14), leg: a(180, 180), ankle: 90 },
+    ],
+    durations: [1400],
+    hold: [400, 900],
+  },
+  'pi-ball-back-ext': {
+    props: [{ kind: 'ball', r: 22, tone: 'gym', at: [104, 118] }],
+    frames: [
+      { hip: [80, 93], torso: 12, spine: 12, head: 25, arm: a(45, 135), leg: to(28, 137), ankle: 100 },
+      { hip: [80, 93], torso: -14, spine: 2, head: -5, arm: a(165, 165), leg: to(28, 137), ankle: 100 },
+    ],
+    durations: [1500],
+    hold: [400, 900],
+  },
+  'pi-cushion-swim': {
+    props: [{ kind: 'pad', w: 40, h: 18, tone: 'red', at: [92, 131] }],
+    frames: [
+      { hip: [88, 121], torso: -8, arm: a(-16, -16), arm2: a(10, 10), leg: a(170, 170), leg2: a(189, 189), ankle: 90 },
+      { hip: [88, 121], torso: -8, arm: a(10, 10), arm2: a(-16, -16), leg: a(189, 189), leg2: a(170, 170), ankle: 90 },
+    ],
+    durations: [700],
+    hold: [150, 150],
+  },
+  'pi-ball-knees-bridge': {
+    props: [{ kind: 'ball', r: 6, tone: 'pink', attach: 'knee', offset: [1, 1] }],
+    frames: [
+      lying({ arm: a(-90, -90) }),
+      lying({ hip: [88, 106], torso: 147, arm: a(-178, -178) }),
+    ],
+    durations: [1500],
+    hold: [400, 900],
+  },
+  // --- horní část trupu ---
+  'pi-roller-knee-tuck': {
+    props: [{ kind: 'ball', r: 8, tone: 'roller', attach: 'shin', lockY: 132 }],
+    frames: [
+      { hip: [104, 104], torso: -16.9, arm: to(150, 140), leg: a(163, 163), ankle: 90 },
+      { hip: [108, 88], torso: 3, spine: 9, head: 20, arm: to(150, 140), leg: a(55, 160), ankle: 90 },
+    ],
+    durations: [1000],
+    hold: [400, 500],
+  },
+  'pi-ring-overhead': {
+    props: [{ kind: 'ring' }],
+    frames: [
+      { hip: [100, 127], torso: -90, arm: a(-2, -2), leg: a(5, 176), leg2: a(12, 170) },
+      { hip: [100, 127], torso: -90, arm: a(-72, -72), leg: a(5, 176), leg2: a(12, 170) },
+    ],
+    durations: [1400],
+    hold: [400, 900],
+  },
+  'pi-ball-pike': {
+    props: [{ kind: 'ball', r: 24, tone: 'gym', attach: 'ankle', offset: [10, 0], lockY: 116 }],
+    frames: [
+      { hip: [102, 90], torso: 0, arm: to(150, 140), leg: a(180, 180), ankle: 90 },
+      { hip: [118, 52], torso: 62, head: 10, arm: to(150, 140), leg: a(143, 143), ankle: 90 },
+    ],
+    durations: [1400],
+    hold: [500, 700],
+  },
+  'pi-cushion-squat-thrust': {
+    props: [{ kind: 'pad', w: 40, h: 16, tone: 'red', at: [152, 132] }],
+    frames: [
+      { hip: [110, 100.5], torso: -33.5, arm: to(152, 124), leg: a(146.5, 146.5), ankle: 100 },
+      { hip: [108, 92], torso: -20, head: 10, arm: to(152, 124), leg: a(60, 150), ankle: 40 },
+      { hip: [95, 104], torso: -30, head: 15, arm: to(152, 124), leg: a(10, 115) },
+    ],
+    durations: [450, 450],
+    hold: [400, 500],
+  },
+  'pi-ball-birddog': {
+    props: [{ kind: 'ball', r: 6, tone: 'pink', attach: 'knee2', offset: [0, 7] }],
+    frames: [
+      allFours({ hip: [80, 94], torso: -4.8, arm: a(90, 90), arm2: a(90, 90), leg: a(176, 176), leg2: a(90, 180) }),
+      allFours({ hip: [80, 94], torso: -4.8, arm: a(90, 90), arm2: a(-8, -8), leg: a(176, 176), leg2: a(90, 180) }),
+    ],
+    durations: [1000],
+    hold: [500, 1000],
+  },
+  // --- rotace a mobilizace (sed zepředu) ---
+  'pi-roller-side-bend': {
+    props: [{ kind: 'ball', r: 8, tone: 'roller', attach: 'hand', lockY: 132 }],
+    frames: [
+      { hip: [100, 126], torso: -90, arm: to(138, 125), arm2: a(-180, -180), leg: a(8, 172), leg2: a(172, 8) },
+      { hip: [100, 126], torso: -64, spine: 6, head: 10, arm: to(166, 125), arm2: a(-110, -40), leg: a(8, 172), leg2: a(172, 8) },
+    ],
+    durations: [1600],
+    hold: [400, 900],
+  },
+  'pi-ring-rotation': {
+    props: [{ kind: 'ring' }],
+    frames: [
+      { hip: [100, 126], torso: -88, arm: to(148, 90), leg: a(8, 172), leg2: a(172, 8) },
+      { hip: [100, 126], torso: -90, arm: to(108, 98), leg: a(8, 172), leg2: a(172, 8) },
+      { hip: [100, 126], torso: -92, arm: { to: [56, 90], bend: -1 }, leg: a(8, 172), leg2: a(172, 8) },
+    ],
+    durations: [1000, 1000],
+    hold: [400, 400],
+  },
+  'pi-step-pelvic-curl': {
+    props: [{ kind: 'pad', w: 38, h: 10, tone: 'step', at: [140, 135] }],
+    frames: [
+      { hip: [98, 131], torso: 180, arm: a(10, 10), leg: to(138, 129) },
+      { hip: [96, 124], torso: 171, arm: a(10, 10), leg: to(138, 129) },
+      { hip: [92, 109], torso: 152, arm: a(10, 10), leg: to(138, 129) },
+    ],
+    durations: [900, 900],
+    hold: [400, 800],
+  },
+  'pi-cushion-back-opener': {
+    props: [{ kind: 'ball', r: 11, tone: 'red', at: [76, 129] }],
+    frames: [
+      { hip: [104, 131], torso: 180, spine: -24, head: 10, arm: a(-95, -95), leg: to(150, 140) },
+      { hip: [104, 131], torso: 180, spine: -28, head: 22, arm: a(-172, -178), leg: to(150, 140) },
+    ],
+    durations: [2200],
+    back: [2600],
+    hold: [500, 900],
+  },
+  'pi-ball-knee-sway': {
+    props: [{ kind: 'ball', r: 6, tone: 'pink', attach: 'knee', offset: [1, 2] }],
+    frames: [
+      lying({ leg: a(-50, 62), leg2: a(-52, 64) }),
+      lying({ leg: a(-24, 42), leg2: a(-36, 52) }),
+    ],
+    durations: [1500],
+    hold: [400, 900],
+  },
+  // --- protažení a uvolnění ---
+  'pi-roller-chest-opener': {
+    props: [{ kind: 'pad', w: 80, h: 13, tone: 'roller', at: [68, 133] }],
+    frames: [
+      { hip: [98, 122], torso: 180, arm: a(-90, -90), leg: to(142, 140) },
+      { hip: [98, 122], torso: 180, arm: a(-160, -165), leg: to(142, 140) },
+    ],
+    durations: [2200],
+    back: [2600],
+    hold: [400, 1200],
+  },
+  'pi-ring-hamstring': {
+    props: [{ kind: 'ring' }],
+    frames: [
+      lying({ leg: a(-104, -104), leg2: to(135, 140), arm: to(82, 64), ankle: -20 }),
+      lying({ leg: a(-116, -116), leg2: to(135, 140), arm: to(70, 68), ankle: -20 }),
+    ],
+    durations: [1800],
+    back: [2200],
+    hold: [400, 1500],
+  },
+  'pi-ball-calves-rest': {
+    props: [{ kind: 'ball', r: 20, tone: 'gym', at: [140, 121] }],
+    frames: [{ hip: [98, 131], torso: 180, arm: a(2, 0), leg: a(-56.6, -5) }],
+  },
+  'pi-cushion-lunge': {
+    props: [{ kind: 'pad', w: 30, h: 18, tone: 'red', at: [96, 131] }],
+    frames: [
+      { hip: [98, 118], torso: -90, arm: a(70, 40), leg: to(138, 140), leg2: { to: [76, 140], bend: 1 } },
+      { hip: [112, 100], torso: -78, head: -5, arm: a(-8, -8), leg: to(150, 140), leg2: { to: [52, 140], bend: 1 } },
+    ],
+    durations: [1400],
+    hold: [500, 900],
+  },
+  'pi-ball-childs-pose': {
+    props: [{ kind: 'ball', r: 6, tone: 'pink', at: [152, 134] }],
+    frames: [{ hip: [84, 115], torso: 14, head: -9, arm: a(15, 2), leg: a(35, 180), ankle: 90 }],
+  },
+
   // ===== DOVEDNOSTI =====
   'crow-pose': {
     frames: [

@@ -55,6 +55,73 @@ export const BUILT_IN_PLANS: Plan[] = [
       { exerciseId: 'tuck-l-sit', sets: 3, value: 15, restSec: 60 },
     ],
   },
+  // ---------- PILATES S POMŮCKAMI ----------
+  {
+    id: 'pilates-core',
+    name: 'Pilates – střed těla',
+    description:
+      'Hluboké břišní svaly a stabilita s válcem, kruhem, podložkou, polštářem a míčkem. Pomalu, s dechem, kvalita před rychlostí.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'pi-ball-tabletop-drop', sets: 2, value: 8, restSec: 30 },
+      { exerciseId: 'pi-roller-toe-tap', sets: 2, value: 8, restSec: 30 },
+      { exerciseId: 'pi-ring-rollback', sets: 2, value: 6, restSec: 45 },
+      { exerciseId: 'pi-step-vsit', sets: 2, value: 6, restSec: 45 },
+      { exerciseId: 'pi-cushion-plank', sets: 2, value: 6, restSec: 45 },
+    ],
+  },
+  {
+    id: 'pilates-back',
+    name: 'Pilates – záda',
+    description: 'Posílení zad, hýždí a lopatek. Proti bolesti zad ze sezení. Celé tělo zpevněné, žádné švihy.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'pi-roller-bridge', sets: 2, value: 10, restSec: 30 },
+      { exerciseId: 'pi-ball-knees-bridge', sets: 2, value: 10, restSec: 30 },
+      { exerciseId: 'pi-ring-swan', sets: 2, value: 8, restSec: 30 },
+      { exerciseId: 'pi-ball-back-ext', sets: 2, value: 8, restSec: 45 },
+      { exerciseId: 'pi-cushion-swim', sets: 2, value: 20, restSec: 45 },
+    ],
+  },
+  {
+    id: 'pilates-upper',
+    name: 'Pilates – horní část trupu',
+    description: 'Ramena, hrudník a střed těla ve vzporu. Náročnější – nejdřív zvládni prkno.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'pi-ring-overhead', sets: 2, value: 10, restSec: 30 },
+      { exerciseId: 'pi-ball-birddog', sets: 2, value: 6, restSec: 30 },
+      { exerciseId: 'pi-roller-knee-tuck', sets: 2, value: 8, restSec: 45 },
+      { exerciseId: 'pi-cushion-squat-thrust', sets: 2, value: 8, restSec: 60 },
+      { exerciseId: 'pi-ball-pike', sets: 2, value: 5, restSec: 60 },
+    ],
+  },
+  {
+    id: 'pilates-mobility',
+    name: 'Pilates – rotace a mobilita',
+    description: 'Rozhýbání páteře do všech směrů: úklony, rotace, rolování pánve. Hodí se i jako rozcvička.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'pi-step-pelvic-curl', sets: 2, value: 8, restSec: 20 },
+      { exerciseId: 'pi-ball-knee-sway', sets: 2, value: 8, restSec: 20 },
+      { exerciseId: 'pi-roller-side-bend', sets: 2, value: 6, restSec: 20 },
+      { exerciseId: 'pi-ring-rotation', sets: 2, value: 8, restSec: 20 },
+      { exerciseId: 'pi-cushion-back-opener', sets: 1, value: 60, restSec: 0 },
+    ],
+  },
+  {
+    id: 'pilates-relax',
+    name: 'Pilates – protažení a uvolnění',
+    description: 'Klidné protažení a uvolnění na konec dne nebo po tréninku. Dýchej pomalu a nic nepřetahuj.',
+    builtIn: true,
+    items: [
+      { exerciseId: 'pi-roller-chest-opener', sets: 1, value: 90, restSec: 15 },
+      { exerciseId: 'pi-ring-hamstring', sets: 2, value: 30, restSec: 15 },
+      { exerciseId: 'pi-cushion-lunge', sets: 2, value: 6, restSec: 20 },
+      { exerciseId: 'pi-ball-childs-pose', sets: 1, value: 60, restSec: 15 },
+      { exerciseId: 'pi-ball-calves-rest', sets: 1, value: 120, restSec: 0 },
+    ],
+  },
   // ---------- LYMFA ----------
   {
     id: 'lymph-morning',

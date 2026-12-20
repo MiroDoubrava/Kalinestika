@@ -36,7 +36,35 @@ export type Prop =
   | { kind: 'wall'; x: number; side?: 'left' | 'right' }
   | { kind: 'box'; x: number; y: number; w: number }
   | { kind: 'chair'; x: number; seatY: number; w: number }
-  | { kind: 'handles'; at: Vec };
+  | { kind: 'handles'; at: Vec }
+  /** Míč / válec v průřezu (kruh). */
+  | ({ kind: 'ball'; r: number } & Gear)
+  /** Polštář, podložka, válec podélně (zaoblený obdélník se středem v bodě). */
+  | ({ kind: 'pad'; w: number; h: number } & Gear)
+  /** Pilates kruh drženy v ruce (kreslí se před tělem). */
+  | { kind: 'ring'; r?: number };
+
+/** Bod těla, ke kterému lze pomůcku „přichytit“ (pohybuje se s ním). */
+export type Anchor = 'hand' | 'knee' | 'knee2' | 'ankle' | 'hip' | 'head' | 'shin' | 'shoulder';
+export type GearTone = 'roller' | 'gym' | 'red' | 'pink' | 'step';
+type Gear = {
+  tone: GearTone;
+  /** Pevná poloha středu… */
+  at?: Vec;
+  /** …nebo bod těla, za kterým se pomůcka pohybuje. */
+  attach?: Anchor;
+  offset?: Vec;
+  /** Pevná výška středu (pomůcka se valí po zemi a jen sleduje x). */
+  lockY?: number;
+};
+
+export const GEAR_COLORS: Record<GearTone, string> = {
+  roller: '#8C9BDB',
+  gym: '#AEB4BE',
+  red: '#C9553F',
+  pink: '#E69AB4',
+  step: '#7F8C9C',
+};
 
 export type Animation = {
   frames: Pose[];
@@ -181,4 +209,42 @@ export function poseAt(anim: Animation, ms: number): Pose {
     t -= d;
   }
   return frames[0];
+}
+
+const mid2 = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+function anchorPoint(s: Skeleton, a: Anchor): Vec {
+  switch (a) {
+    case 'hand':
+      return s.arm[1];
+    case 'knee':
+      return s.leg[0];
+    case 'knee2':
+      return s.leg2[0];
+    case 'ankle':
+      return s.leg[1];
+    case 'hip':
+      return s.hip;
+    case 'head':
+      return s.head;
+    case 'shin':
+      return mid2(s.leg[0], s.leg[1]);
+    case 'shoulder':
+      return s.shoulder;
+  }
+}
+
+/** Střed pomůcky (míč / podložka) pro danou pózu. */
+export function gearCenter(p: Gear, s: Skeleton): Vec {
+  const base = p.at ?? (p.attach ? anchorPoint(s, p.attach) : [0, 0]);
+  const c: Vec = [base[0] + (p.offset?.[0] ?? 0), base[1] + (p.offset?.[1] ?? 0)];
+  if (p.lockY !== undefined) c[1] = p.lockY;
+  return c;
+}
+
+/** Pilates kruh: ruka drží jeho okraj, kruh pokračuje ve směru předloktí. */
+export function ringCenter(s: Skeleton, r = 12): Vec {
+  const [elbow, hand] = s.arm;
+  const d = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]) || 1;
+  return [hand[0] + ((hand[0] - elbow[0]) / d) * r, hand[1] + ((hand[1] - elbow[1]) / d) * r];
 }

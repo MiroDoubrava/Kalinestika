@@ -8,8 +8,8 @@ Mobilní aplikace pro trénink s vlastní vahou (kalistenika). Postavená na **E
 
 - **Profily Obecný / Muž 50+ / Žena 50+** – přepínač na obrazovce Dnes. Mění doporučené plány a dovednosti, označuje vhodné a rizikové cviky, prodlužuje pauzy o 30 %, přidává rozcvičku a tipy.
 - **Animace cviků** – každý cvik má animovanou ukázku (panáček kreslený v SVG, funguje offline). Je v detailu cviku i během tréninku pod tlačítkem s postavou. Pohyby jsou v `src/animations/exercises.ts`.
-- **Knihovna cviků** – 63 cviků (tlak, tah, nohy, střed těla, rovnováha a mobilita, lymfa, dovednosti) s popisem, technikou, svaly, vybavením a odkazy na lehčí/těžší variantu.
-- **Tréninkové plány** – 12 připravených plánů (5 pro 50+, 3 na lymfu: ranní, vleže, ve stoje) + vlastní plány (série, opakování/výdrž, pauza, pořadí).
+- **Knihovna cviků** – 88 cviků (tlak, tah, nohy, střed těla, rovnováha a mobilita, lymfa, pilates s pomůckami, dovednosti) s popisem, technikou, svaly, vybavením a odkazy na lehčí/těžší variantu.
+- **Tréninkové plány** – 17 připravených plánů (5 pro 50+, 3 na lymfu, 5 pilates s pomůckami: střed těla, záda, horní část trupu, rotace a mobilita, protažení a uvolnění) + vlastní plány (série, opakování/výdrž, pauza, pořadí).
 - **Běžící trénink** – odškrtávání sérií, úprava skutečného počtu, automatický časovač pauzy a odpočet výdrží s českým hlasovým odpočtem („tři, dva, jedna“, „Hotovo“, „Konec pauzy“) nebo jemným pípáním – přepínač Hlas / Pípání / Ticho; obrazovka během tréninku nezhasíná.
 - **Záznam a pokrok** – historie tréninků, graf tréninků po týdnech, osobní rekordy, graf vývoje u každého cviku, série týdnů v řadě.
 - **Progrese dovedností** – 13 cest (první shyb, muscle-up, klik na jedné ruce, stojka, front lever, planche, L-sed, pistolový dřep). Aplikace pozná, když jsi v tréninku splnil cíl kroku.

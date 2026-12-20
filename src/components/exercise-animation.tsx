@@ -5,7 +5,19 @@ import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
 import { getAnimation } from '@/animations/exercises';
-import { DEFAULT_VIEWBOX, FLOOR, LEN, poseAt, solve, type Prop, type Vec } from '@/animations/figure';
+import {
+  DEFAULT_VIEWBOX,
+  FLOOR,
+  GEAR_COLORS,
+  gearCenter,
+  LEN,
+  poseAt,
+  ringCenter,
+  solve,
+  type Prop,
+  type Skeleton,
+  type Vec,
+} from '@/animations/figure';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -19,8 +31,27 @@ function Seg({ a, b, color, width = STROKE }: { a: Vec; b: Vec; color: string; w
   );
 }
 
-function PropShape({ prop, color, fill }: { prop: Prop; color: string; fill: string }) {
+function PropShape({ prop, color, fill, s }: { prop: Prop; color: string; fill: string; s: Skeleton }) {
   switch (prop.kind) {
+    case 'ball': {
+      const [cx, cy] = gearCenter(prop, s);
+      return <Circle cx={cx} cy={cy} r={prop.r} fill={GEAR_COLORS[prop.tone]} />;
+    }
+    case 'pad': {
+      const [cx, cy] = gearCenter(prop, s);
+      return (
+        <Rect
+          x={cx - prop.w / 2}
+          y={cy - prop.h / 2}
+          width={prop.w}
+          height={prop.h}
+          rx={Math.min(prop.h / 2, 8)}
+          fill={GEAR_COLORS[prop.tone]}
+        />
+      );
+    }
+    case 'ring':
+      return null; // kreslí se až před tělem
     case 'bar':
       return (
         <G>
@@ -114,7 +145,7 @@ export function ExerciseAnimation({ exerciseId, height = 220 }: { exerciseId: st
       accessibilityLabel={playing ? 'Zastavit ukázku cviku' : 'Spustit ukázku cviku'}
       style={[styles.wrap, { backgroundColor: theme.backgroundElement, borderColor: theme.border, height }]}>
       <Svg width="100%" height="100%" viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet">
-        {anim.props?.map((p, i) => <PropShape key={i} prop={p} color={propColor} fill={propFill} />)}
+        {anim.props?.map((p, i) => <PropShape key={i} prop={p} color={propColor} fill={propFill} s={s} />)}
         {anim.floor !== false && (
           <Seg a={[vx - 50, FLOOR + STROKE / 2 + 1]} b={[vx + vw + 50, FLOOR + STROKE / 2 + 1]} color={propColor} width={2} />
         )}
@@ -138,6 +169,11 @@ export function ExerciseAnimation({ exerciseId, height = 220 }: { exerciseId: st
         />
         <Seg a={s.shoulder} b={s.arm[0]} color={body} />
         <Seg a={s.arm[0]} b={s.arm[1]} color={body} />
+        {anim.props?.map((p, i) => {
+          if (p.kind !== 'ring') return null;
+          const [cx, cy] = ringCenter(s, p.r);
+          return <Circle key={'ring' + i} cx={cx} cy={cy} r={p.r ?? 12} stroke={body} strokeWidth={3} fill="none" />;
+        })}
         <Circle cx={s.head[0]} cy={s.head[1]} r={LEN.headR} fill={theme.accent} />
       </Svg>
       {!playing && (

@@ -1,4 +1,4 @@
-export type Category = 'push' | 'pull' | 'legs' | 'core' | 'balance' | 'lymph' | 'skill';
+export type Category = 'push' | 'pull' | 'legs' | 'core' | 'balance' | 'lymph' | 'pilates' | 'skill';
 
 /** Profil uživatele – mění doporučení, pauzy a upozornění. */
 export type ProfileId = 'general' | 'men50' | 'women50';
