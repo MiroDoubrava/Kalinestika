@@ -1,4 +1,4 @@
-import type { Animation, Pose, Prop, Vec } from './figure';
+import type { Animation, Limb, Pose, Prop, Vec } from './figure';
 
 /**
  * Animace cviků. Každý cvik má 1–4 klíčové pózy, mezi kterými se plynule přechází.
@@ -57,6 +57,9 @@ const lever = (leg: Vec, leg2?: Vec): Animation => ({
 });
 
 // ---------- vleže na zádech (hlava vlevo) ----------
+// ruce objímají koleno přitažené k hrudi / leží podél těla (obojí IK, aby přechod byl plynulý)
+const HUG: Limb = { to: [84, 103], bend: -1 };
+const ALONG: Limb = { to: [99.8, 132], bend: -1 };
 const lying = (extra: Partial<Pose>): Pose => ({
   hip: [98, 131],
   torso: 180,
@@ -362,7 +365,7 @@ export const ANIMATIONS: Record<string, Animation> = {
   'heel-bounce': {
     frames: [
       { hip: [106, 72], torso: -90, arm: a(...DOWN), leg: to(104, 140) },
-      { hip: [106, 67], torso: -90, arm: a(...DOWN), leg: to(104, 135), ankle: 27 },
+      { hip: [106, 65], torso: -90, arm: a(...DOWN), leg: to(104, 133), ankle: 40 },
     ],
     durations: [250],
     back: [220],
@@ -389,7 +392,7 @@ export const ANIMATIONS: Record<string, Animation> = {
     hold: [300, 300],
   },
   'legs-up-wall': {
-    props: [{ kind: 'wall', x: 147 }],
+    props: [{ kind: 'wall', x: 142 }],
     frames: [
       { hip: [138, 131], torso: 180, arm: a(178, 178), leg: a(-90, -90), leg2: a(-92, -92) },
       { hip: [138, 131], torso: 180, arm: a(178, 178), leg: a(-90, -90), leg2: a(-92, -92), ankle: 35 },
@@ -426,9 +429,9 @@ export const ANIMATIONS: Record<string, Animation> = {
   },
   'knee-to-chest': {
     frames: [
-      lying({ leg: a(-125, 10), leg2: a(-2, -2) }),
-      lying({ leg: a(-3, -3), leg2: a(-2, -2) }),
-      lying({ leg: a(-3, -3), leg2: a(-125, 10) }),
+      lying({ leg: a(-125, 10), leg2: a(-2, -2), arm: HUG, arm2: HUG }),
+      lying({ leg: a(-3, -3), leg2: a(-2, -2), arm: ALONG, arm2: ALONG }),
+      lying({ leg: a(-3, -3), leg2: a(-125, 10), arm: HUG, arm2: HUG }),
     ],
     durations: [900, 900],
     hold: [500, 500],
