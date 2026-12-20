@@ -14,10 +14,12 @@ import type { SessionExercise } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { adjustedRest } from '@/data/profiles';
 import { confirm } from '@/lib/confirm';
-import { keepScreenOn, playSignal, unlockAudio } from '@/lib/sound';
+import { canSpeakCzech, keepScreenOn, playSignal, say, unlockAudio } from '@/lib/sound';
 import { newId, useAppStore } from '@/store/app-store';
 
 type Timer = { kind: 'rest' | 'hold'; endsAt: number; total: number; label: string } | null;
+
+const MODE_LABEL = { voice: 'Hlas', beep: 'Pípání', off: 'Ticho' } as const;
 
 function buzz() {
   if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -26,7 +28,18 @@ function buzz() {
 export default function WorkoutScreen() {
   const { planId } = useLocalSearchParams<{ planId: string }>();
   const theme = useTheme();
-  const { getPlan, addSession, profile, soundOn, setSoundOn } = useAppStore();
+  const { getPlan, addSession, profile, soundOn, setSoundOn, voiceOn, setVoiceOn } = useAppStore();
+  // hlas → pípání → ticho
+  const mode: 'voice' | 'beep' | 'off' = !soundOn ? 'off' : voiceOn && canSpeakCzech() ? 'voice' : 'beep';
+  const cycleMode = () => {
+    unlockAudio();
+    if (mode === 'voice') setVoiceOn(false);
+    else if (mode === 'beep') setSoundOn(false);
+    else {
+      setSoundOn(true);
+      setVoiceOn(true);
+    }
+  };
   const plan = getPlan(planId);
 
   const [startedAt] = useState(() => Date.now());
@@ -50,21 +63,32 @@ export default function WorkoutScreen() {
   useEffect(() => {
     if (!timer) return;
     lastSecond.current = null;
+    // hlas má malé zpoždění – čísla říkáme o chlup dřív, ať sedí na vteřinu
+    const lead = mode === 'voice' ? 300 : 0;
     const t = setInterval(() => {
       const n = Date.now();
       setNow(n);
-      const left = Math.ceil((timer.endsAt - n) / 1000);
       if (n >= timer.endsAt) {
         buzz();
-        if (soundOn) playSignal('end');
+        if (mode !== 'off') playSignal('end');
+        // zazní i po zavření časovače (záměrně se neruší)
+        if (mode === 'voice') setTimeout(() => say(timer.kind === 'rest' ? 'Konec pauzy' : 'Hotovo'), 450);
         setTimer(null);
-      } else if (left !== lastSecond.current && left <= 3 && soundOn) {
-        playSignal('tick');
+        return;
+      }
+      const left = Math.ceil((timer.endsAt - n - lead) / 1000);
+      if (left !== lastSecond.current && lastSecond.current !== null) {
+        if (left >= 1 && left <= 3) {
+          if (mode === 'voice') say(['', 'jedna', 'dva', 'tři'][left]);
+          else if (mode === 'beep') playSignal('tick');
+        } else if (left === 10 && timer.total >= 20 && mode === 'voice') {
+          say('Ještě deset sekund');
+        }
       }
       lastSecond.current = left;
     }, 100);
     return () => clearInterval(t);
-  }, [timer, soundOn]);
+  }, [timer, mode]);
 
   if (!plan) return <EmptyState icon="alert-circle" title="Plán nenalezen" />;
 
@@ -97,7 +121,8 @@ export default function WorkoutScreen() {
     const ex = getExercise(exercises[ei].exerciseId);
     const sec = exercises[ei].sets[si].value;
     unlockAudio();
-    if (soundOn) playSignal('start');
+    if (mode === 'voice') say('Začni');
+    else if (mode === 'beep') playSignal('start');
     setNow(Date.now());
     setTimer({ kind: 'hold', endsAt: Date.now() + sec * 1000, total: sec, label: ex?.name ?? 'Výdrž' });
   };
@@ -230,17 +255,18 @@ export default function WorkoutScreen() {
                 {timer.kind === 'rest' ? 'Pauza' : `Výdrž – ${timer.label}`}
               </ThemedText>
               <Pressable
-                hitSlop={10}
-                onPress={() => {
-                  unlockAudio();
-                  setSoundOn(!soundOn);
-                }}
-                accessibilityLabel={soundOn ? 'Vypnout zvuk' : 'Zapnout zvuk'}>
+                hitSlop={8}
+                onPress={cycleMode}
+                accessibilityLabel={`Zvuk odpočtu: ${MODE_LABEL[mode]}. Klepnutím změníš.`}
+                style={[styles.modeChip, { backgroundColor: theme.backgroundElement }]}>
                 <Ionicons
-                  name={soundOn ? 'volume-medium' : 'volume-mute'}
-                  size={20}
-                  color={soundOn ? theme.accent : theme.textSecondary}
+                  name={mode === 'voice' ? 'chatbubble-ellipses' : mode === 'beep' ? 'volume-medium' : 'volume-mute'}
+                  size={15}
+                  color={mode === 'off' ? theme.textSecondary : theme.accent}
                 />
+                <ThemedText type="small" themeColor={mode === 'off' ? 'textSecondary' : 'text'}>
+                  {MODE_LABEL[mode]}
+                </ThemedText>
               </Pressable>
             </View>
             <ThemedText type="subtitle" style={styles.timerText}>
@@ -285,5 +311,13 @@ const styles = StyleSheet.create({
   },
   timerText: { fontVariant: ['tabular-nums'] },
   timerHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  modeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+  },
   timerBtn: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.md, alignItems: 'center' },
 });

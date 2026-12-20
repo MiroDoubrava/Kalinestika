@@ -12,6 +12,7 @@ type AnyWindow = typeof globalThis & {
 };
 
 let ctx: AudioContext | null = null;
+let speechUnlocked = false;
 
 function getContext(): AudioContext | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
@@ -30,8 +31,61 @@ function getContext(): AudioContext | null {
   return ctx;
 }
 
+function speechApi(): SpeechSynthesis | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  return window.speechSynthesis;
+}
+
+let czechVoice: SpeechSynthesisVoice | null | undefined;
+function findCzechVoice(): SpeechSynthesisVoice | null | undefined {
+  const api = speechApi();
+  if (!api) return null;
+  const voices = api.getVoices();
+  // seznam hlasů se může načítat se zpožděním – dokud je prázdný, nevíme (undefined)
+  if (voices.length === 0) return undefined;
+  czechVoice = voices.find((v) => v.lang.toLowerCase().startsWith('cs')) ?? null;
+  return czechVoice;
+}
+
+/** Umí zařízení mluvit česky? (když to nejde zjistit, zkusíme to) */
+export function canSpeakCzech(): boolean {
+  if (!speechApi()) return false;
+  return (czechVoice ?? findCzechVoice()) !== null;
+}
+
+/** Řekne krátký text česky (přeruší předchozí). */
+export function say(text: string) {
+  const api = speechApi();
+  if (!api) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'cs-CZ';
+    const v = czechVoice ?? findCzechVoice();
+    if (v) u.voice = v;
+    u.rate = 1.05;
+    u.volume = 1;
+    api.cancel();
+    api.speak(u);
+  } catch {
+    // řeč není k dispozici
+  }
+}
+
 /** Zavolat při dotyku (spuštění časovače), aby iOS zvuk povolil. */
 export function unlockAudio() {
+  try {
+    const api = speechApi();
+    if (api && !speechUnlocked) {
+      // první (tichá) promluva musí proběhnout při dotyku, jinak iOS řeč blokuje
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      api.speak(u);
+      speechUnlocked = true;
+      findCzechVoice();
+    }
+  } catch {
+    // řeč není k dispozici
+  }
   try {
     const c = getContext();
     if (!c) return;

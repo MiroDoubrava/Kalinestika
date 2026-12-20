@@ -24,6 +24,8 @@ type PersistedState = {
   profileId: ProfileId;
   /** Zvukové signály odpočtu. */
   soundOn: boolean;
+  /** Hlasové odpočítávání česky (když je zvuk zapnutý). */
+  voiceOn: boolean;
 };
 
 const EMPTY_STATE: PersistedState = {
@@ -32,6 +34,7 @@ const EMPTY_STATE: PersistedState = {
   skillProgress: {},
   profileId: 'general',
   soundOn: true,
+  voiceOn: true,
 };
 
 type AppStore = PersistedState & {
@@ -39,6 +42,7 @@ type AppStore = PersistedState & {
   profile: Profile;
   setProfile: (id: ProfileId) => void;
   setSoundOn: (on: boolean) => void;
+  setVoiceOn: (on: boolean) => void;
   plans: Plan[];
   getPlan: (id: string) => Plan | undefined;
   savePlan: (plan: Plan) => void;
@@ -115,6 +119,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, soundOn }));
   }, []);
 
+  const setVoiceOn = useCallback((voiceOn: boolean) => {
+    setState((s) => ({ ...s, voiceOn }));
+  }, []);
+
   const profile = PROFILES[state.profileId] ?? PROFILES.general;
 
   const resetAll = useCallback(() => setState(EMPTY_STATE), []);
@@ -126,6 +134,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       profile,
       setProfile,
       setSoundOn,
+      setVoiceOn,
       plans,
       getPlan,
       savePlan,
@@ -135,7 +144,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setSkillStep,
       resetAll,
     }),
-    [state, ready, profile, setProfile, setSoundOn, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
+    [state, ready, profile, setProfile, setSoundOn, setVoiceOn, plans, getPlan, savePlan, deletePlan, addSession, deleteSession, setSkillStep, resetAll],
   );
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>;
